@@ -202,9 +202,14 @@ RUN \
     echo "**** Update apt database ****" \
         && apt-get update \
     && \
-    echo "**** Install pulseaudio requirements ****" \
+    echo "**** Install PipeWire audio requirements ****" \
         && apt-get install -y --no-install-recommends \
-            pulseaudio \
+            pipewire \
+            pipewire-bin \
+            pipewire-pulse \
+            pipewire-alsa \
+            wireplumber \
+            pulseaudio-utils \
             alsa-utils \
             libasound2 \
             libasound2-plugins \
@@ -519,6 +524,36 @@ RUN \
     && \
     echo
 
+# Install punktfunk (replaces Sunshine as the default streaming host)
+#   Linux punktfunk cannot capture X11, so it streams a headless gamescope it spawns per client
+#   (PUNKTFUNK_COMPOSITOR=gamescope). Packages come from unom's signed apt repo for Debian 13.
+#   REF: https://git.unom.io/unom/punktfunk
+RUN \
+    echo "**** Add punktfunk apt repository ****" \
+        && install -d -m 0755 /etc/apt/keyrings \
+        && curl -fsSL https://git.unom.io/api/packages/unom/debian/repository.key \
+            -o /etc/apt/keyrings/punktfunk.asc \
+        && echo "deb [signed-by=/etc/apt/keyrings/punktfunk.asc] https://git.unom.io/api/packages/unom/debian stable main" \
+            > /etc/apt/sources.list.d/punktfunk.list \
+        && apt-get update \
+    && \
+    echo "**** Install punktfunk ****" \
+        && apt-get install -y --no-install-recommends \
+            punktfunk-host \
+            punktfunk-web \
+            punktfunk-gamescope \
+            libei1 \
+    && \
+    echo "**** Section cleanup ****" \
+        && apt-get clean autoclean -y \
+        && apt-get autoremove -y \
+        && rm -rf \
+            /var/lib/apt/lists/* \
+            /var/tmp/* \
+            /tmp/* \
+    && \
+    echo
+
 # TODO: Deprecate neko
 # Install Neko server
 COPY --from=m1k1o/neko:base /usr/bin/neko /usr/bin/neko
@@ -571,7 +606,11 @@ ENV \
     STEAM_ARGS="-silent" \
     WEBUI_USER="" \
     WEBUI_PASS="" \
-    ENABLE_SUNSHINE="true" \
+    ENABLE_SUNSHINE="false" \
+    ENABLE_PUNKTFUNK="true" \
+    PUNKTFUNK_COMPOSITOR="gamescope" \
+    PUNKTFUNK_GAMESCOPE_APP="steam -gamepadui" \
+    PUNKTFUNK_STEAM_ON_DESKTOP="false" \
     ENABLE_EVDEV_INPUTS="true" \
     ENABLE_WOL_POWER_MANAGER="false" \
     ENABLE_SID="false"
@@ -582,7 +621,11 @@ ENV \
     NEKO_NAT1TO1=""
 
 # Expose the required ports
-EXPOSE 8083
+#   8083/tcp   noVNC web UI
+#   9777/udp   punktfunk native stream (QUIC: control, video, audio)
+#   47990/tcp  punktfunk management API
+#   47992-47993/tcp punktfunk web console
+EXPOSE 8083 9777/udp 47990 47992 47993
 
 # Set entrypoint
 RUN chmod +x /entrypoint.sh

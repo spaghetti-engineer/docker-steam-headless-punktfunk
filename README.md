@@ -4,13 +4,17 @@
 
 Remote Game Streaming Server.
 
+> **This fork streams with [punktfunk](https://git.unom.io/unom/punktfunk) instead of Sunshine.**
+> Each client gets Steam Big Picture in its own headless gamescope at its native resolution.
+> See [docs/punktfunk.md](./docs/punktfunk.md).
+
 Play your games either in the browser with audio or via Steam Link or Moonlight. Play from another Steam Client with Steam Remote Play.
 
 Easily deploy a Steam Docker instance in seconds.
 
 ## Features:
 - Steam Client configured for running on Linux with Proton
-- Moonlight compatible server for easy remote desktop streaming
+- punktfunk streaming host (Sunshine kept as an opt-in rollback, Moonlight via `PUNKTFUNK_GAMESTREAM=1`)
 - Easy installation of EmeDeck, Heroic and Lutris via Flatpak
 - Full video/audio noVNC web access to a Xfce4 Desktop
 - NVIDIA, AMD and Intel GPU support
