@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>steam-headless-punktfunk-v1</Name>
+  <Repository>ghcr.io/spaghetti-engineer/steam-headless-punktfunk:v1</Repository>
+  <Registry>https://github.com/spaghetti-engineer/docker-steam-headless-punktfunk/pkgs/container/steam-headless-punktfunk</Registry>
+  <Network>host</Network>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/spaghetti-engineer/docker-steam-headless-punktfunk/issues</Support>
+  <Project>https://git.unom.io/unom/punktfunk</Project>
+  <Overview>Steam Headless with the punktfunk streaming host instead of Sunshine. Each punktfunk client gets its own headless gamescope running Steam Big Picture at the client's resolution and refresh rate. The XFCE desktop stays reachable through noVNC on port 8083 for administration. Ports used (host network): 8083/tcp noVNC, 9777/udp punktfunk stream, 47990/tcp punktfunk API, 47992-47993/tcp punktfunk web console (https), 5353/udp mDNS. Requires the Nvidia-Driver plugin with nvidia-drm modeset=1, and the uinput module for gamepads.</Overview>
+  <Description>Steam Headless with the punktfunk streaming host instead of Sunshine. Each punktfunk client gets its own headless gamescope running Steam Big Picture at the client's resolution and refresh rate. The XFCE desktop stays reachable through noVNC on port 8083 for administration. Ports used (host network): 8083/tcp noVNC, 9777/udp punktfunk stream, 47990/tcp punktfunk API, 47992-47993/tcp punktfunk web console (https), 5353/udp mDNS. Requires the Nvidia-Driver plugin with nvidia-drm modeset=1, and the uinput module for gamepads.</Description>
+  <Category>GameServers: Other:</Category>
+  <WebUI>http://[IP]:[PORT:8083]/</WebUI>
+  <Icon>https://git.unom.io/unom/punktfunk/raw/branch/main/assets/punktfunk-logo.svg</Icon>
+  <ExtraParams>--restart unless-stopped --runtime=nvidia --hostname=steam-headless --add-host=steam-headless:127.0.0.1 --shm-size=2G --ipc=host --ulimit nofile=1024:524288 --cap-add=NET_ADMIN --cap-add=SYS_ADMIN --cap-add=SYS_NICE --security-opt seccomp=unconfined --security-opt apparmor=unconfined --device-cgroup-rule='c 13:* rmw'</ExtraParams>
+  <PostArgs/>
+  <Config Name="Home directory" Target="/home/default" Default="/mnt/user/appdata/steam-headless-punktfunk/home" Mode="rw" Description="Steam, punktfunk pairings and settings (~/.config/punktfunk) live here." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/steam-headless-punktfunk/home</Config>
+  <Config Name="Games" Target="/mnt/games" Default="/mnt/user/games" Mode="rw" Description="Steam game library." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/games</Config>
+  <Config Name="Shared sockets: X11" Target="/tmp/.X11-unix" Default="/mnt/user/appdata/steam-headless-punktfunk/sockets/.X11-unix" Mode="rw" Description="X11 and XDG runtime sockets." Type="Path" Display="advanced" Required="true" Mask="false">/mnt/user/appdata/steam-headless-punktfunk/sockets/.X11-unix</Config>
+  <Config Name="Shared sockets: audio" Target="/tmp/pulse" Default="/mnt/user/appdata/steam-headless-punktfunk/sockets/pulse" Mode="rw" Description="PulseAudio-compatible socket served by PipeWire." Type="Path" Display="advanced" Required="true" Mask="false">/mnt/user/appdata/steam-headless-punktfunk/sockets/pulse</Config>
+  <Config Name="/dev/fuse" Target="" Default="/dev/fuse" Mode="" Description="Needed for AppImages and Flatpak." Type="Device" Display="advanced" Required="true" Mask="false">/dev/fuse</Config>
+  <Config Name="/dev/uinput" Target="" Default="/dev/uinput" Mode="" Description="Virtual gamepads, mouse and keyboard for punktfunk and Steam Input. Needs the uinput plugin." Type="Device" Display="always" Required="true" Mask="false">/dev/uinput</Config>
+  <Config Name="Enable punktfunk" Target="ENABLE_PUNKTFUNK" Default="true|false" Mode="" Description="Run the punktfunk host and its web console. Set to false (and ENABLE_SUNSHINE to true) to go back to Sunshine." Type="Variable" Display="always" Required="true" Mask="false">true</Config>
+  <Config Name="Enable Sunshine" Target="ENABLE_SUNSHINE" Default="false|true" Mode="" Description="Rollback only. Ignored while ENABLE_PUNKTFUNK is true (same ports)." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="punktfunk web console password" Target="PUNKTFUNK_WEB_PASSWORD" Default="" Mode="" Description="Optional. Sets the login of https://[IP]:47992. Empty: a password is generated on first start in /home/default/.config/punktfunk/web-password." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="App run in gamescope" Target="PUNKTFUNK_GAMESCOPE_APP" Default="steam -gamepadui" Mode="" Description="Command punktfunk runs in each client's headless gamescope." Type="Variable" Display="advanced" Required="false" Mask="false">steam -gamepadui</Config>
+  <Config Name="Moonlight compatibility" Target="PUNKTFUNK_GAMESTREAM" Default="0|1" Mode="" Description="1 lets Moonlight clients connect (trusted LAN only, uses Sunshine's GameStream ports)." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+  <Config Name="Also start Steam on the desktop" Target="PUNKTFUNK_STEAM_ON_DESKTOP" Default="false|true" Mode="" Description="Steam allows one instance. Keep false so punktfunk can run it in gamescope." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="User password" Target="USER_PASSWORD" Default="password" Mode="" Description="Password of the 'default' user (sudo, desktop)." Type="Variable" Display="always" Required="true" Mask="true">password</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User id." Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group id." Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
+  <Config Name="UMASK" Target="UMASK" Default="000" Mode="" Description="File creation mask." Type="Variable" Display="advanced" Required="true" Mask="false">000</Config>
+  <Config Name="Timezone" Target="TZ" Default="Europe/Paris" Mode="" Description="Container timezone." Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Paris</Config>
+  <Config Name="Locale" Target="USER_LOCALES" Default="fr_FR.UTF-8 UTF-8" Mode="" Description="Desktop locale." Type="Variable" Display="advanced" Required="false" Mask="false">fr_FR.UTF-8 UTF-8</Config>
+  <Config Name="noVNC port" Target="PORT_NOVNC_WEB" Default="8083" Mode="" Description="Port of the noVNC desktop (host network)." Type="Variable" Display="advanced" Required="false" Mask="false">8083</Config>
+  <Config Name="Web UI mode" Target="WEB_UI_MODE" Default="vnc|none" Mode="" Description="noVNC desktop for administration." Type="Variable" Display="advanced" Required="false" Mask="false">vnc</Config>
+  <Config Name="Nvidia GPU UUID" Target="NVIDIA_VISIBLE_DEVICES" Default="all" Mode="" Description="GPU UUID from the Nvidia-Driver plugin, or all." Type="Variable" Display="always" Required="true" Mask="false">all</Config>
+  <Config Name="Nvidia driver capabilities" Target="NVIDIA_DRIVER_CAPABILITIES" Default="all" Mode="" Description="Keep all (NVENC, Vulkan, graphics)." Type="Variable" Display="advanced" Required="true" Mask="false">all</Config>
+</Container>

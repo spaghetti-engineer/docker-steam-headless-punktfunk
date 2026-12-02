@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Runs the punktfunk web console (https://<host>:47992), as the punktfunk-web user units do.
+set -euo pipefail
+
+config_dir="${PUNKTFUNK_CONFIG_DIR:-${HOME}/.config/punktfunk}"
+
+set -a
+[[ -r /etc/steam-headless-punktfunk/environment ]] && source /etc/steam-headless-punktfunk/environment
+set +a
+
+# Generates the console password on first start and waits for the host's token and certificate
+/usr/share/punktfunk-web/web-init.sh 60
+
+if [[ -n "${PUNKTFUNK_WEB_PASSWORD:-}" ]]; then
+    (umask 077; printf 'PUNKTFUNK_UI_PASSWORD=%s\n' "${PUNKTFUNK_WEB_PASSWORD}" >"${config_dir}/web-password")
+fi
+
+set -a
+for env_file in host.env mgmt-token web-password mgmt-endpoint; do
+    [[ -r "${config_dir}/${env_file}" ]] && source "${config_dir}/${env_file}"
+done
+[[ -r /etc/steam-headless-punktfunk/environment ]] && source /etc/steam-headless-punktfunk/environment
+PORT="${PUNKTFUNK_WEB_PORT:-47992}"
+PUNKTFUNK_UI_TLS_CERT="${config_dir}/cert.pem"
+PUNKTFUNK_UI_TLS_KEY="${config_dir}/key.pem"
+PUNKTFUNK_UI_SECURE=1
+set +a
+
+exec /usr/bin/punktfunk-web-server

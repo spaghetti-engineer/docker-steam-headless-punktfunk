@@ -1,0 +1,38 @@
+# Steam Headless v2 with the punktfunk streaming host instead of Sunshine.
+#
+# Steam Headless v2 (Fedora 44, KDE Plasma 6 on Wayland, systemd) is only published as an image,
+# so this layers punktfunk on top of it. punktfunk streams the KWin session directly: each client
+# gets its own virtual display at its own resolution and refresh rate, in Desktop and Gaming Mode.
+#   REF: https://steamheadless.com/  ·  https://git.unom.io/unom/punktfunk
+ARG STEAM_HEADLESS_TAG=2.44.20261019.1
+FROM docker.io/josh5/steam-headless:${STEAM_HEADLESS_TAG}
+
+# punktfunk RPMs from unom's signed registry (repo metadata and packages are GPG-signed)
+RUN printf '%s\n' \
+        '[punktfunk]' \
+        'name=punktfunk (unom)' \
+        'baseurl=https://git.unom.io/api/packages/unom/rpm/fedora-44' \
+        'enabled=1' 'gpgcheck=1' 'repo_gpgcheck=1' \
+        'gpgkey=https://git.unom.io/api/packages/unom/rpm/repository.key https://git.unom.io/api/packages/unom/generic/punktfunk-keys/1/RPM-GPG-KEY-punktfunk' \
+        > /etc/yum.repos.d/punktfunk.repo \
+    && dnf -y install --setopt=install_weak_deps=False \
+        punktfunk \
+        punktfunk-web \
+    && dnf clean all \
+    && rm -rf /var/cache/dnf /var/cache/libdnf5
+
+COPY v2/rootfs/ /
+
+# The host and the console run as system units inside the Steam Headless session, not as the
+# packages' per-user units. Keep the user units from starting a second copy.
+RUN for unit in punktfunk-host.service punktfunk-web.service punktfunk-web-init.service; do \
+        if [ -e "/usr/lib/systemd/user/${unit}" ]; then ln -sf /dev/null "/etc/systemd/user/${unit}"; fi; \
+    done
+
+ENV ENABLE_PUNKTFUNK=true
+
+# punktfunk: 9777/udp stream (QUIC), 47990/tcp API, 47992-47993/tcp web console, 5353/udp mDNS.
+# Sunshine's GameStream ports stay exposed for Moonlight compatibility (PUNKTFUNK_GAMESTREAM=1).
+EXPOSE 9777/udp 47992/tcp 47993/tcp 5353/udp
+
+CMD ["/usr/local/bin/steam-headless-punktfunk-entry"]

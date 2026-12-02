@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Runs the punktfunk host inside the Steam Headless KWin session (modelled on steam-headless-sunshine).
+set -euo pipefail
+
+if ! grep -Fq '"phase": "configured"' "${CREDENTIALS_DIRECTORY}/steam-headless-auth"; then
+    echo "punktfunk remote access is disabled until Steam Headless setup is complete"
+    exec /usr/bin/sleep infinity
+fi
+
+for _ in {1..120}; do
+    if [[ -e /run/steam-headless/compositor-ready ]] &&
+        [[ -r /run/steam-headless/session-environment ]]; then
+        source /run/steam-headless/session-environment
+        export DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS
+        export XDG_SESSION_TYPE XDG_CURRENT_DESKTOP KDE_FULL_SESSION KDE_SESSION_VERSION
+        break
+    fi
+    sleep 1
+done
+
+if [[ ! -e /run/steam-headless/compositor-ready ]] ||
+    [[ ! -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ]]; then
+    echo "KWin did not become ready for punktfunk" >&2
+    exit 1
+fi
+
+config_dir="${PUNKTFUNK_CONFIG_DIR:-${HOME}/.config/punktfunk}"
+install -d -m 0700 "${config_dir}"
+
+# host.env holds the settings the web console writes; container variables win over it.
+set -a
+[[ -r "${config_dir}/host.env" ]] && source "${config_dir}/host.env"
+[[ -r /etc/steam-headless-punktfunk/environment ]] && source /etc/steam-headless-punktfunk/environment
+set +a
+
+# Encode on the same GPU Steam Headless picked for its encoder
+if [[ -z "${PUNKTFUNK_RENDER_NODE:-}" && -n "${ENCODER_RENDER_DEVICE:-}" && -c "${ENCODER_RENDER_DEVICE}" ]]; then
+    export PUNKTFUNK_RENDER_NODE="${ENCODER_RENDER_DEVICE}"
+fi
+
+echo "Starting punktfunk-host on ${WAYLAND_DISPLAY} (desktop ${XDG_CURRENT_DESKTOP})"
+exec /usr/bin/punktfunk-host serve

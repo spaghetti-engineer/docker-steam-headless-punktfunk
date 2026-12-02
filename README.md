@@ -5,8 +5,9 @@
 Remote Game Streaming Server.
 
 > **This fork streams with [punktfunk](https://git.unom.io/unom/punktfunk) instead of Sunshine.**
-> Each client gets Steam Big Picture in its own headless gamescope at its native resolution.
-> See [docs/punktfunk.md](./docs/punktfunk.md).
+> The default image builds on Steam Headless v2 (KDE Plasma 6 on Wayland): each client gets its own
+> virtual display at its native resolution. See [docs/punktfunk.md](./docs/punktfunk.md).
+> The older Debian/XFCE flavour stays available as `:v1` ([docs](./docs/punktfunk-v1.md)).
 
 Play your games either in the browser with audio or via Steam Link or Moonlight. Play from another Steam Client with Steam Remote Play.
 

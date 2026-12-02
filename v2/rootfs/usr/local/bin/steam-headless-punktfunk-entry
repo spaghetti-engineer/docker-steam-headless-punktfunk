@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Container entrypoint wrapper for the punktfunk flavour of Steam Headless v2.
+# steam-headless-init clears the environment before it starts systemd, so the punktfunk
+# settings passed to the container are saved here for the systemd units to read.
+set -euo pipefail
+
+readonly state_dir=/etc/steam-headless-punktfunk
+install -d -m 0755 "${state_dir}"
+
+# Every PUNKTFUNK_* variable given to the container (docker run -e / Unraid template)
+env_file="${state_dir}/environment"
+: >"${env_file}"
+# Readable by the steamheadless user. Not group-restricted: steam-headless-init remaps the
+# user's uid/gid (PUID/PGID) after this runs.
+chmod 0644 "${env_file}"
+while IFS='=' read -r name _; do
+    [[ "${name}" == PUNKTFUNK_* ]] || continue
+    printf '%s=%q\n' "${name}" "${!name}" >>"${env_file}"
+done < <(env)
+
+if [[ "${ENABLE_PUNKTFUNK:-true}" == "true" ]]; then
+    echo "steam-headless-punktfunk: punktfunk enabled, Sunshine disabled"
+    touch "${state_dir}/enabled"
+else
+    echo "steam-headless-punktfunk: punktfunk disabled, Sunshine enabled"
+    rm -f "${state_dir}/enabled"
+fi
+
+exec /usr/local/bin/steam-headless-init "$@"
