@@ -89,6 +89,12 @@ if [ "${ENABLE_STEAM:-}" = "true" ]; then
     if [ "${MODE}" == "s" ] || [ "${MODE}" == "secondary" ]; then
         print_step_header "Enable Steam supervisor.d service"
         sed -i 's|^autostart.*=.*$|autostart=true|' /etc/supervisor.d/steam.ini
+    elif [ "${ENABLE_PUNKTFUNK:-}" = "true" ] && [ "${PUNKTFUNK_STEAM_ON_DESKTOP:-}" != "true" ]; then
+        # punktfunk runs Steam inside the headless gamescope it spawns for each client. Steam
+        # allows a single instance, so it must not already be running on the Xorg desktop.
+        print_step_header "Disable Steam auto-start on the desktop (punktfunk runs Steam in gamescope)"
+        rm -f "${USER_HOME:?}/.config/autostart/Steam.desktop"
+        sed -i 's|^autostart.*=.*$|autostart=false|' /etc/supervisor.d/steam.ini
     else
         print_step_header "Enable Steam auto-start script"
         mkdir -p "${USER_HOME:?}/.config/autostart"
