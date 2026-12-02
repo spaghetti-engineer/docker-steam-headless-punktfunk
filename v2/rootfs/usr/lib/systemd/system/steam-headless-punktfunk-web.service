@@ -1,0 +1,14 @@
+[Unit]
+Description=punktfunk web console
+ConditionPathExists=/etc/steam-headless-punktfunk/enabled
+Wants=steam-headless-punktfunk.service
+After=steam-headless-punktfunk.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=steamheadless
+EnvironmentFile=-/run/steam-headless/environment
+ExecStart=/usr/local/bin/steam-headless-punktfunk-web
+Restart=always
+RestartSec=5

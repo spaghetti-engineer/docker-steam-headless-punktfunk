@@ -1,0 +1,20 @@
+[Unit]
+Description=punktfunk game-streaming host
+ConditionPathExists=/etc/steam-headless-punktfunk/enabled
+Requires=steam-headless-compositor.service steam-headless-pipewire-pulse.service
+BindsTo=steam-headless-authd.service
+After=steam-headless-compositor.service steam-headless-pipewire-pulse.service steam-headless-authd.service steam-headless-wireplumber.service
+PartOf=steam-headless-compositor.service
+
+[Service]
+Type=simple
+User=steamheadless
+SupplementaryGroups=input punktfunk
+EnvironmentFile=-/run/steam-headless/environment
+LoadCredential=steam-headless-auth:/run/steam-headless/credentials/shui-auth.json
+ExecStart=/usr/local/bin/steam-headless-punktfunk
+KillSignal=SIGINT
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+TasksMax=infinity
